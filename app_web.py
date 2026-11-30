@@ -35,7 +35,6 @@ def get_pending_requests_count(csv_url: str) -> int:
   return 0
 
 
-# دالة لتضمين الشعار كخلفية بوضوح عالٍ وتنسيق العناصر
 def set_bg_hack(image_file):
   if os.path.exists(image_file):
     with open(image_file, "rb") as f:
@@ -52,15 +51,14 @@ def set_bg_hack(image_file):
             background-attachment: fixed;
         }}
 
-        /* تقليص المسافة بين الأعمدة إلى الحد الأدنى تماماً */
+        /* تقليص المسافة بين الأعمدة */
         [data-testid="stHorizontalBlock"] {{
             gap: 2px !important;
         }}
 
         [data-testid="column"] {{
-            flex: 1 !important;
             min-width: 0 !important;
-            padding: 0 1px !important;
+            padding: 0 2px !important;
         }}
 
         /* تخصيص إطار تسجيل الدخول */
@@ -73,52 +71,62 @@ def set_bg_hack(image_file):
             margin: 0 auto !important;
         }}
 
-        /* تصميم البطاقات باللون الأبيض وتوسيطها */
+        /* تصميم البطاقات: 75mm عرض × 15mm ارتفاع باللون الأبيض */
         .platform-card {{
             background-color: #ffffff !important;
-            padding: 10px 15px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.18);
-            height: 95px;
-            width: 80% !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
+            padding: 2px 10px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+            width: 75mm !important;
+            height: 15mm !important;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
             border: 1px solid rgba(0,0,0,0.12);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }}
         .platform-card:hover {{
             background-color: #f8f9fa !important;
             transform: translateY(-2px);
-            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.25);
+        }}
+
+        /* دفع بطاقات العمود الأيمن إلى أقصى اليمين وبطاقات العمود الأيسر إلى أقصى اليسار */
+        .card-right {{
+            margin-left: auto !important;
+            margin-right: 0 !important;
+        }}
+        .card-left {{
+            margin-left: 0 !important;
+            margin-right: auto !important;
         }}
 
         /* تنسيق الأيقونة والنص داخل البطاقة المدمجة */
         .card-content {{
             display: flex;
             align-items: center;
+            justify-content: space-between;
             width: 100%;
+            height: 100%;
             text-decoration: none !important;
         }}
         .card-icon {{
-            font-size: 40px;
-            margin-left: 10px;
+            font-size: 16px;
+            margin-right: 6px;
             flex-shrink: 0;
+            line-height: 1;
         }}
         .card-title {{
             font-weight: bold;
-            font-size: 20px;
+            font-size: 12.5px;
             color: #111111 !important;
             text-align: right;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            width: 100%;
-            text-shadow: none;
+            flex: 1;
+            line-height: 1.2;
         }}
 
         /* زر طلبات التسجيل الجديدة مع العداد */
@@ -126,20 +134,19 @@ def set_bg_hack(image_file):
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background-color: #ffffff;
             color: #111111 !important;
             text-decoration: none !important;
             font-weight: bold;
-            font-size: 16px;
-            padding: 12px 14px;
+            font-size: 14px;
+            padding: 8px 12px;
             border-radius: 8px;
             border: 1px solid rgba(0,0,0,0.15);
             box-shadow: 0 3px 8px rgba(0,0,0,0.18);
             transition: transform 0.2s ease, background-color 0.2s ease;
-            height: 100px;
-            width: 85% !important;
-            margin: 0 auto;
+            min-height: 54px;
+            width: 100%;
         }}
         .requests-btn:hover {{
             background-color: #f8f9fa;
@@ -148,9 +155,9 @@ def set_bg_hack(image_file):
         .requests-badge {{
             background-color: #c0392b;
             color: #ffffff;
-            padding: 3px 10px;
+            padding: 2px 8px;
             border-radius: 12px;
-            font-size: 15px;
+            font-size: 13px;
             font-weight: 800;
         }}
 
@@ -159,12 +166,12 @@ def set_bg_hack(image_file):
             background: linear-gradient(135deg, #c0392b, #962d22) !important;
             color: #ffffff !important;
             font-weight: bold !important;
-            font-size: 30px !important;
+            font-size: 18px !important;
             border-radius: 8px !important;
             border: 1px solid #962d22 !important;
             box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
-            height: 100px;
-            width: 83% !important;
+            min-height: 54px !important;
+            width: 100% !important;
         }}
         div[data-testid="stPopover"] button:hover {{
             background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
@@ -238,8 +245,8 @@ if not st.session_state.logged_in:
 else:
   pending_count = get_pending_requests_count(SHEET_CSV_URL)
 
-  # توزيع الأعمدة للإطار العلوي (العنوان + زر طلبات التسجيل الجديدة + زر الإضافة)
-  col_empty1, col_title, col_req, col_btn = st.columns([0.1, 3.6, 1.4, 1.3])
+  # الصف العلوي: العنوان + زر طلبات التسجيل الجديدة + زر الإضافة
+  col_title, col_req, col_btn = st.columns([5.8, 1.6, 1.3])
 
   with col_btn:
     with st.popover("➕ إضافة جديد", use_container_width=True):
@@ -293,7 +300,7 @@ else:
     st.markdown(
         """
         <div style="background-color: rgba(255, 255, 255, 0.95); padding: 10px 15px; border-radius: 5px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center;">
-            <h2 style="color: #225c68; margin: 0; font-size: 32px; font-weight: bold; text-align: center;">لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
+            <h2 style="color: #225c68; margin: 0; font-size: 28px; font-weight: bold; text-align: center;">لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
         </div>
         """,
         unsafe_allow_html=True,
@@ -301,23 +308,29 @@ else:
 
   st.markdown("<div style='margin-top: 15px;'></div>", unsafe_allow_html=True)
 
-  # تحميل الأنظمة من ملف systems.json وعرضها في عمودين (يمين ويسار) مع مساحة وسطى
+  # تحميل الأنظمة من ملف systems.json وعرضها في عمودين: أقصى اليمين وأقصى اليسار
   platforms = []
   if os.path.exists("systems.json"):
     with open("systems.json", "r", encoding="utf-8") as f:
       platforms = json.load(f)
 
-  col_right, col_mid, col_left = st.columns([3.5, 2.0, 3.5])
+  col_right, col_mid, col_left = st.columns([2.2, 5.6, 2.2])
   for index, item in enumerate(platforms):
     title = item.get("name", "")
     icon = item.get("icon", "🔗")
     url = item.get("url", "#")
-    target_col = col_right if index % 2 == 0 else col_left
+
+    if index % 2 == 0:
+      target_col = col_right
+      side_class = "card-right"
+    else:
+      target_col = col_left
+      side_class = "card-left"
 
     with target_col:
       st.markdown(
           f"""
-                <div class="platform-card">
+                <div class="platform-card {side_class}">
                     <a href="{url}" target="_blank" class="card-content">
                         <span class="card-title">{title}</span>
                         <span class="card-icon">{icon}</span>
