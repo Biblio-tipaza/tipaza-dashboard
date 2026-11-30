@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import pandas as pd
 import streamlit as st
 
 # إعداد صفحة الويب
@@ -11,8 +12,30 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# ================= إعدادات الروابط والملفات =================
+SHEET_CSV_URL = "رابط_جوجل_شيت_الخاص_بك_هنا_منتهي_بـ_export?format=csv"
+APPSHEET_URL = (
+    "https://www.appsheet.com/template/AppDef?appName=SNDL_Database_Tipaza-598055636"
+    "&appId=ec3aa90e-d891-465a-97bc-a31a4d25b6ad&quickStart=False#UX.Views.Feuille%201"
+)
 
-# دالة لتضمين الشعار كخلفية بوضوح عالٍ
+
+def get_pending_requests_count(csv_url: str) -> int:
+  """يحسب عدد الطلبات التي يكون فيها عمود Status فارغاً في Google Sheets."""
+  if not csv_url or "رابط_جوجل_شيت" in csv_url:
+    return 0
+  try:
+    df = pd.read_csv(csv_url)
+    if "Status" in df.columns:
+      s = df["Status"].astype(str).str.strip()
+      is_blank = df["Status"].isna() | (s == "") | (s.str.lower() == "nan")
+      return int(df[is_blank].shape[0])
+  except Exception:
+    return 0
+  return 0
+
+
+# دالة لتضمين الشعار كخلفية بوضوح عالٍ وتنسيق العناصر
 def set_bg_hack(image_file):
   if os.path.exists(image_file):
     with open(image_file, "rb") as f:
@@ -28,12 +51,12 @@ def set_bg_hack(image_file):
             background-position: center;
             background-attachment: fixed;
         }}
-        
+
         /* تقليص المسافة بين الأعمدة إلى الحد الأدنى تماماً */
         [data-testid="stHorizontalBlock"] {{
             gap: 2px !important;
         }}
-        
+
         [data-testid="column"] {{
             flex: 1 !important;
             min-width: 0 !important;
@@ -49,13 +72,14 @@ def set_bg_hack(image_file):
             max-width: 380px !important;
             margin: 0 auto !important;
         }}
-        
-        /* تصميم البطاقات المدمجة مع ضبط العرض على 85% وتوسيطها */
+
+        /* تصميم البطاقات باللون الأبيض وتوسيطها */
         .platform-card {{
+            background-color: #ffffff !important;
             padding: 10px 15px;
             border-radius: 12px;
             text-align: center;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.18);
             height: 95px;
             width: 80% !important;
             margin-left: auto !important;
@@ -64,14 +88,15 @@ def set_bg_hack(image_file):
             align-items: center;
             justify-content: space-between;
             margin-bottom: 12px;
-            border: 1px solid rgba(255,255,255,0.3);
+            border: 1px solid rgba(0,0,0,0.12);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }}
         .platform-card:hover {{
+            background-color: #f8f9fa !important;
             transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
         }}
-        
+
         /* تنسيق الأيقونة والنص داخل البطاقة المدمجة */
         .card-content {{
             display: flex;
@@ -87,13 +112,46 @@ def set_bg_hack(image_file):
         .card-title {{
             font-weight: bold;
             font-size: 20px;
-            color: #ffffff;
+            color: #111111 !important;
             text-align: right;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             width: 100%;
-            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            text-shadow: none;
+        }}
+
+        /* زر طلبات التسجيل الجديدة مع العداد */
+        .requests-btn {{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            background-color: #ffffff;
+            color: #111111 !important;
+            text-decoration: none !important;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.15);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            height: 100px;
+            width: 85% !important;
+            margin: 0 auto;
+        }}
+        .requests-btn:hover {{
+            background-color: #f8f9fa;
+            transform: translateY(-1px);
+        }}
+        .requests-badge {{
+            background-color: #c0392b;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 800;
         }}
 
         /* تلوين زر Popover (إضافة جديد) باللون الأحمر وتنسيقه */
@@ -105,7 +163,7 @@ def set_bg_hack(image_file):
             border-radius: 8px !important;
             border: 1px solid #962d22 !important;
             box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
-             height: 100px;
+            height: 100px;
             width: 83% !important;
         }}
         div[data-testid="stPopover"] button:hover {{
@@ -178,8 +236,10 @@ if not st.session_state.logged_in:
 
 # لوحة التحكم الرئيسية بعد تسجيل الدخول
 else:
-  # توزيع الأعمدة للإطار العلوي (العنوان في المنتصف وزر الإضافة في اليسار)
-  col_empty1, col_title, col_btn = st.columns([0.1, 4.5, 1.3])
+  pending_count = get_pending_requests_count(SHEET_CSV_URL)
+
+  # توزيع الأعمدة للإطار العلوي (العنوان + زر طلبات التسجيل الجديدة + زر الإضافة)
+  col_empty1, col_title, col_req, col_btn = st.columns([0.1, 3.6, 1.4, 1.3])
 
   with col_btn:
     with st.popover("➕ إضافة جديد", use_container_width=True):
@@ -218,11 +278,22 @@ else:
           else:
             st.error("الرجاء ملء اسم النظام والرابط!")
 
+  with col_req:
+    st.markdown(
+        f"""
+        <a class="requests-btn" href="{APPSHEET_URL}" target="_blank">
+            <span>طلبات التسجيل الجديدة</span>
+            <span class="requests-badge">{pending_count}</span>
+        </a>
+        """,
+        unsafe_allow_html=True,
+    )
+
   with col_title:
     st.markdown(
         """
         <div style="background-color: rgba(255, 255, 255, 0.95); padding: 10px 15px; border-radius: 5px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center;">
-            <h2 style="color: #225c68; margin: 1; font-size: 40px;font-weight: bold; text-align: center;">لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
+            <h2 style="color: #225c68; margin: 0; font-size: 32px; font-weight: bold; text-align: center;">لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
         </div>
         """,
         unsafe_allow_html=True,
@@ -230,33 +301,23 @@ else:
 
   st.markdown("<div style='margin-top: 15px;'></div>", unsafe_allow_html=True)
 
-  # قائمة من الألوان المتناسقة والجميلة لتوزيعها على البطاقات
-  card_colors = [
-      "linear-gradient(135deg, #2980b9, #2c3e50)",  # أزرق غامق
-      "linear-gradient(135deg, #27ae60, #1e8449)",  # أخضر
-      "linear-gradient(135deg, #8e44ad, #5b2c6f)",  # بنفسجي
-      "linear-gradient(135deg, #16a085, #0e6655)",  # تركواز
-      "linear-gradient(135deg, #c0392b, #962d22)",  # أحمر داكن
-      "linear-gradient(135deg, #34495e, #2c3e50)",  # رمادي فحمي
-  ]
-
-  # تحميل الأنظمة من ملف systems.json وعرضها
+  # تحميل الأنظمة من ملف systems.json وعرضها في عمودين (يمين ويسار) مع مساحة وسطى
   platforms = []
   if os.path.exists("systems.json"):
     with open("systems.json", "r", encoding="utf-8") as f:
       platforms = json.load(f)
 
-  cols = st.columns(4)
+  col_right, col_mid, col_left = st.columns([3.5, 2.0, 3.5])
   for index, item in enumerate(platforms):
     title = item.get("name", "")
     icon = item.get("icon", "🔗")
     url = item.get("url", "#")
-    bg_color = card_colors[index % len(card_colors)]
+    target_col = col_right if index % 2 == 0 else col_left
 
-    with cols[index % 4]:
+    with target_col:
       st.markdown(
           f"""
-                <div class="platform-card" style="background: {bg_color};">
+                <div class="platform-card">
                     <a href="{url}" target="_blank" class="card-content">
                         <span class="card-title">{title}</span>
                         <span class="card-icon">{icon}</span>
