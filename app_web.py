@@ -35,6 +35,7 @@ def get_pending_requests_count(csv_url: str) -> int:
   return 0
 
 
+# دالة لتضمين الشعار كخلفية بوضوح عالٍ وتنسيق العناصر
 def set_bg_hack(image_file):
   if os.path.exists(image_file):
     with open(image_file, "rb") as f:
@@ -71,14 +72,36 @@ def set_bg_hack(image_file):
             margin: 0 auto !important;
         }}
 
-        /* تصميم البطاقات: 75mm عرض × 15mm ارتفاع باللون الأبيض */
+        /* شريط العنوان الممتد من بداية العمود الأيمن إلى نهاية العمود الأيسر */
+        .header-bar {{
+            background-color: #009668;
+            padding: 12px 22px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            min-height: 64px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }}
+        .header-title {{
+            color: #ffffff;
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
+            text-align: right;
+            line-height: 1.3;
+        }}
+
+        /* تصميم البطاقات: 75mm عرض × 18mm ارتفاع باللون الأبيض */
         .platform-card {{
             background-color: #ffffff !important;
-            padding: 2px 10px;
+            padding: 3px 10px;
             border-radius: 8px;
             box-shadow: 0 3px 8px rgba(0,0,0,0.18);
             width: 75mm !important;
-            height: 15mm !important;
+            height: 18mm !important;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -102,7 +125,7 @@ def set_bg_hack(image_file):
             margin-right: auto !important;
         }}
 
-        /* تنسيق الأيقونة والنص داخل البطاقة المدمجة */
+        /* تنسيق الأيقونة والنص داخل البطاقة */
         .card-content {{
             display: flex;
             align-items: center;
@@ -112,27 +135,27 @@ def set_bg_hack(image_file):
             text-decoration: none !important;
         }}
         .card-icon {{
-            font-size: 16px;
-            margin-right: 6px;
+            font-size: 18px;
+            margin-right: 7px;
             flex-shrink: 0;
             line-height: 1;
         }}
         .card-title {{
             font-weight: bold;
-            font-size: 12.5px;
+            font-size: 14.5px;
             color: #111111 !important;
             text-align: right;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             flex: 1;
-            line-height: 1.2;
+            line-height: 1.25;
         }}
 
-        /* زر طلبات التسجيل الجديدة مع العداد */
+        /* زر طلبات التسجيل الجديدة أسفل العمود الأيمن (75mm عرض × 18mm ارتفاع) */
         .requests-btn {{
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
             gap: 8px;
             background-color: #ffffff;
@@ -140,13 +163,16 @@ def set_bg_hack(image_file):
             text-decoration: none !important;
             font-weight: bold;
             font-size: 14px;
-            padding: 8px 12px;
+            padding: 3px 10px;
             border-radius: 8px;
             border: 1px solid rgba(0,0,0,0.15);
             box-shadow: 0 3px 8px rgba(0,0,0,0.18);
             transition: transform 0.2s ease, background-color 0.2s ease;
-            min-height: 54px;
-            width: 100%;
+            width: 75mm !important;
+            height: 18mm !important;
+            margin-left: auto !important;
+            margin-right: 0 !important;
+            margin-top: 4px;
         }}
         .requests-btn:hover {{
             background-color: #f8f9fa;
@@ -159,24 +185,30 @@ def set_bg_hack(image_file):
             border-radius: 12px;
             font-size: 13px;
             font-weight: 800;
+            flex-shrink: 0;
         }}
 
-        /* تلوين زر Popover (إضافة جديد) باللون الأحمر وتنسيقه */
+        /* زر Popover (إضافة جديد) داخل الجانب الأيسر لإطار العنوان */
+        div[data-testid="stPopover"] {{
+            position: relative;
+            z-index: 20;
+        }}
         div[data-testid="stPopover"] button {{
             background: linear-gradient(135deg, #c0392b, #962d22) !important;
             color: #ffffff !important;
             font-weight: bold !important;
-            font-size: 18px !important;
+            font-size: 15px !important;
             border-radius: 8px !important;
-            border: 1px solid #962d22 !important;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.15) !important;
-            min-height: 54px !important;
+            border: 1px solid rgba(255, 255, 255, 0.35) !important;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.22) !important;
+            height: 44px !important;
+            min-height: 44px !important;
             width: 100% !important;
+            padding: 0 12px !important;
         }}
         div[data-testid="stPopover"] button:hover {{
             background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
             color: #ffffff !important;
-            border: 1px solid #c0392b !important;
             transform: translateY(-1px);
         }}
 
@@ -245,10 +277,23 @@ if not st.session_state.logged_in:
 else:
   pending_count = get_pending_requests_count(SHEET_CSV_URL)
 
-  # الصف العلوي: العنوان + زر طلبات التسجيل الجديدة + زر الإضافة
-  col_title, col_req, col_btn = st.columns([5.8, 1.6, 1.3])
+  # إطار العنوان الممتد من بداية العمود الأيمن إلى نهاية العمود الأيسر وداخله زر الإضافة في اليسار
+  st.markdown(
+      """
+      <div class="header-bar">
+          <h2 class="header-title">لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
+          <div id="header-popover-slot" style="min-width: 145px;"></div>
+      </div>
+      """,
+      unsafe_allow_html=True,
+  )
 
-  with col_btn:
+  # وضع زر Popover بحيث يظهر بمحاذاة يسار إطار العنوان
+  _, _, col_pop_left = st.columns([6.2, 2.2, 1.6])
+  with col_pop_left:
+    st.markdown(
+        "<div style='margin-top: -54px;'></div>", unsafe_allow_html=True
+    )
     with st.popover("➕ إضافة جديد", use_container_width=True):
       st.markdown(
           "<h4 style='text-align: right; color: #c0392b;'>إضافة نظام جديد</h4>",
@@ -285,28 +330,7 @@ else:
           else:
             st.error("الرجاء ملء اسم النظام والرابط!")
 
-  with col_req:
-    st.markdown(
-        f"""
-        <a class="requests-btn" href="{APPSHEET_URL}" target="_blank">
-            <span>طلبات التسجيل الجديدة</span>
-            <span class="requests-badge">{pending_count}</span>
-        </a>
-        """,
-        unsafe_allow_html=True,
-    )
-
-  with col_title:
-    st.markdown(
-        """
-        <div style="background-color: rgba(255, 255, 255, 0.95); padding: 10px 15px; border-radius: 5px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center;">
-            <h2 style="color: #225c68; margin: 0; font-size: 28px; font-weight: bold; text-align: center;">لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-  st.markdown("<div style='margin-top: 15px;'></div>", unsafe_allow_html=True)
+  st.markdown("<div style='margin-top: 12px;'></div>", unsafe_allow_html=True)
 
   # تحميل الأنظمة من ملف systems.json وعرضها في عمودين: أقصى اليمين وأقصى اليسار
   platforms = []
@@ -339,6 +363,18 @@ else:
             """,
           unsafe_allow_html=True,
       )
+
+  # وضع زر طلبات التسجيل الجديدة في أسفل العمود الأيمن (رقم 2)
+  with col_right:
+    st.markdown(
+        f"""
+        <a class="requests-btn" href="{APPSHEET_URL}" target="_blank">
+            <span>طلبات التسجيل الجديدة</span>
+            <span class="requests-badge">{pending_count}</span>
+        </a>
+        """,
+        unsafe_allow_html=True,
+    )
 
   st.markdown("<br>", unsafe_allow_html=True)
   if st.button("تسجيل الخروج", type="primary"):
