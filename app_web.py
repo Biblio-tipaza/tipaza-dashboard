@@ -58,6 +58,16 @@ def set_bg_hack(image_file):
             {bg_layer}
         }}
 
+        /* تقليص المساحة العلوية فوق العنوان */
+        header[data-testid="stHeader"] {{
+            background: transparent !important;
+            height: 2rem !important;
+        }}
+        .block-container {{
+            padding-top: 0.4rem !important;
+            padding-bottom: 1.5rem !important;
+        }}
+
         [data-testid="stHorizontalBlock"] {{
             gap: 4px !important;
         }}
@@ -80,7 +90,7 @@ def set_bg_hack(image_file):
         /* إطار العنوان الممتد من بداية العمود الأيمن إلى نهاية العمود الأيسر */
         .header-banner {{
             background-color: #009668;
-            padding: 14px 20px;
+            padding: 12px 20px;
             border-radius: 8px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
             border: 1px solid rgba(255, 255, 255, 0.18);
@@ -152,13 +162,14 @@ def set_bg_hack(image_file):
             line-height: 1.25;
         }}
 
-        /* زر إضافة جديد (Popover) أسفل العمود الأيمن: 75mm عرض × 18mm ارتفاع */
+        /* زر إضافة جديد (Popover) أسفل العمود الأيمن بنفس بداية البطاقات */
         div[data-testid="stPopover"] {{
             width: 75mm !important;
             margin-left: auto !important;
             margin-right: 0 !important;
             margin-bottom: 8px;
         }}
+        div[data-testid="stPopover"] > div,
         div[data-testid="stPopover"] button {{
             background: linear-gradient(135deg, #c0392b, #962d22) !important;
             color: #ffffff !important;
@@ -168,6 +179,8 @@ def set_bg_hack(image_file):
             border: 1px solid #962d22 !important;
             box-shadow: 0 3px 8px rgba(0,0,0,0.2) !important;
             width: 75mm !important;
+            min-width: 75mm !important;
+            max-width: 75mm !important;
             height: 18mm !important;
             min-height: 18mm !important;
             padding: 3px 10px !important;
@@ -275,7 +288,7 @@ else:
       unsafe_allow_html=True,
   )
 
-  st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
+  st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
 
   # تحميل الأنظمة وتوزيعها على العمودين الأيمن والأيسر
   platforms = []
@@ -288,7 +301,7 @@ else:
 
   col_right, col_mid, col_left = st.columns([2.2, 5.6, 2.2])
 
-  # العمود الأيمن: البطاقات ثم زر «إضافة جديد» في الأسفل
+  # العمود الأيمن: البطاقات ثم زر «إضافة جديد» في الأسفل بنفس بداية البطاقات
   with col_right:
     for item in right_items:
       title = item.get("name", "")
