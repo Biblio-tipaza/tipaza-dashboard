@@ -162,12 +162,9 @@ def set_bg_hack(image_file):
             line-height: 1.25;
         }}
 
-        /* زر إضافة جديد (Popover) أسفل العمود الأوسط: 75mm عرض × 18mm ارتفاع */
+        /* زر إضافة جديد (Popover): 75mm عرض × 18mm ارتفاع بنفس محاذاة عموده */
         div[data-testid="stPopover"] {{
             width: 75mm !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-            margin-top: 12px;
             margin-bottom: 8px;
         }}
         div[data-testid="stPopover"] > div,
@@ -192,7 +189,7 @@ def set_bg_hack(image_file):
             transform: translateY(-1px);
         }}
 
-        /* زر طلبات التسجيل الجديدة أسفل العمود الأيسر: 75mm عرض × 18mm ارتفاع */
+        /* زر طلبات التسجيل الجديدة: 75mm عرض × 18mm ارتفاع */
         .requests-btn {{
             display: flex;
             justify-content: space-between;
@@ -210,8 +207,6 @@ def set_bg_hack(image_file):
             transition: transform 0.2s ease, background-color 0.2s ease;
             width: 75mm !important;
             height: 18mm !important;
-            margin-left: 0 !important;
-            margin-right: auto !important;
             margin-bottom: 8px;
         }}
         .requests-btn:hover {{
@@ -291,20 +286,48 @@ else:
 
   st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
 
-  # تحميل الأنظمة وتوزيعها على العمودين الأيمن والأيسر
+  # تحميل الأنظمة وتوزيعها على العمودين
   platforms = []
   if os.path.exists("systems.json"):
     with open("systems.json", "r", encoding="utf-8") as f:
       platforms = json.load(f)
 
-  right_items = [item for idx, item in enumerate(platforms) if idx % 2 == 0]
-  left_items = [item for idx, item in enumerate(platforms) if idx % 2 != 0]
+  col_1_items = [item for idx, item in enumerate(platforms) if idx % 2 == 0]
+  col_2_items = [item for idx, item in enumerate(platforms) if idx % 2 != 0]
 
-  col_right, col_mid, col_left = st.columns([2.2, 5.6, 2.2])
+  col_1, col_mid, col_2 = st.columns([2.2, 5.6, 2.2])
 
-  # العمود الأيمن: البطاقات فقط
-  with col_right:
-    for item in right_items:
+  # العمود الأول (في الكود): البطاقات ثم زر «طلبات التسجيل الجديدة» في الأسفل
+  with col_1:
+    for item in col_1_items:
+      title = item.get("name", "")
+      icon = item.get("icon", "🔗")
+      url = item.get("url", "#")
+      st.markdown(
+          f"""
+          <div class="platform-card card-left">
+              <a href="{url}" target="_blank" class="card-content">
+                  <span class="card-title">{title}</span>
+                  <span class="card-icon">{icon}</span>
+              </a>
+          </div>
+          """,
+          unsafe_allow_html=True,
+      )
+
+    st.markdown(
+        f"""
+        <a class="requests-btn card-left" href="{APPSHEET_URL}" target="_blank">
+            <span>طلبات التسجيل الجديدة</span>
+            <span class="requests-badge">{pending_count}</span>
+        </a>
+        """,
+        unsafe_allow_html=True,
+    )
+
+  # العمود الثاني (في الكود، وهو الموجود على اليمين في الصورة): البطاقات ثم زر «إضافة جديد» في الأسفل
+  with col_2:
+    for item in col_2_items:
       title = item.get("name", "")
       icon = item.get("icon", "🔗")
       url = item.get("url", "#")
@@ -320,9 +343,10 @@ else:
           unsafe_allow_html=True,
       )
 
-  # العمود الأوسط: زر «إضافة جديد» في الأسفل
-  with col_mid:
-    st.markdown("<div style='height: 360px;'></div>", unsafe_allow_html=True)
+    st.markdown(
+        "<style>div[data-testid='stPopover'] { margin-left: auto !important; margin-right: 0 !important; }</style>",
+        unsafe_allow_html=True,
+    )
     with st.popover("➕ إضافة جديد", use_container_width=False):
       st.markdown(
           "<h4 style='text-align: right; color: #c0392b;'>إضافة نظام جديد</h4>",
@@ -354,34 +378,6 @@ else:
             st.rerun()
           else:
             st.error("الرجاء ملء اسم النظام والرابط!")
-
-  # العمود الأيسر: البطاقات ثم زر «طلبات التسجيل الجديدة» في الأسفل
-  with col_left:
-    for item in left_items:
-      title = item.get("name", "")
-      icon = item.get("icon", "🔗")
-      url = item.get("url", "#")
-      st.markdown(
-          f"""
-          <div class="platform-card card-left">
-              <a href="{url}" target="_blank" class="card-content">
-                  <span class="card-title">{title}</span>
-                  <span class="card-icon">{icon}</span>
-              </a>
-          </div>
-          """,
-          unsafe_allow_html=True,
-      )
-
-    st.markdown(
-        f"""
-        <a class="requests-btn" href="{APPSHEET_URL}" target="_blank">
-            <span>طلبات التسجيل الجديدة</span>
-            <span class="requests-badge">{pending_count}</span>
-        </a>
-        """,
-        unsafe_allow_html=True,
-    )
 
   st.markdown("<br>", unsafe_allow_html=True)
   if st.button("تسجيل الخروج", type="primary"):
