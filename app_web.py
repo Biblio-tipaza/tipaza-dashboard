@@ -162,11 +162,12 @@ def set_bg_hack(image_file):
             line-height: 1.25;
         }}
 
-        /* زر إضافة جديد (Popover) أسفل العمود الأيمن بنفس بداية البطاقات */
+        /* زر إضافة جديد (Popover) أسفل العمود الأوسط: 75mm عرض × 18mm ارتفاع */
         div[data-testid="stPopover"] {{
             width: 75mm !important;
             margin-left: auto !important;
-            margin-right: 0 !important;
+            margin-right: auto !important;
+            margin-top: 12px;
             margin-bottom: 8px;
         }}
         div[data-testid="stPopover"] > div,
@@ -301,7 +302,7 @@ else:
 
   col_right, col_mid, col_left = st.columns([2.2, 5.6, 2.2])
 
-  # العمود الأيمن: البطاقات ثم زر «إضافة جديد» في الأسفل بنفس بداية البطاقات
+  # العمود الأيمن: البطاقات فقط
   with col_right:
     for item in right_items:
       title = item.get("name", "")
@@ -319,6 +320,9 @@ else:
           unsafe_allow_html=True,
       )
 
+  # العمود الأوسط: زر «إضافة جديد» في الأسفل
+  with col_mid:
+    st.markdown("<div style='height: 360px;'></div>", unsafe_allow_html=True)
     with st.popover("➕ إضافة جديد", use_container_width=False):
       st.markdown(
           "<h4 style='text-align: right; color: #c0392b;'>إضافة نظام جديد</h4>",
