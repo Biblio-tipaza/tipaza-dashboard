@@ -90,8 +90,10 @@ def set_bg_hack(image_file):
             margin: 0;
             font-size: 26px;
             font-weight: 800;
-            text-align: right;
+            text-align: center !important;
             line-height: 1.3;
+            flex: 1;
+            padding-left: 155px;
         }}
 
         /* تصميم البطاقات: 75mm عرض × 18mm ارتفاع باللون الأبيض */
@@ -135,14 +137,14 @@ def set_bg_hack(image_file):
             text-decoration: none !important;
         }}
         .card-icon {{
-            font-size: 18px;
-            margin-right: 7px;
+            font-size: 20px;
+            margin-right: 8px;
             flex-shrink: 0;
             line-height: 1;
         }}
         .card-title {{
             font-weight: bold;
-            font-size: 14.5px;
+            font-size: 16.5px;
             color: #111111 !important;
             text-align: right;
             white-space: nowrap;
@@ -162,7 +164,7 @@ def set_bg_hack(image_file):
             color: #111111 !important;
             text-decoration: none !important;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 15.5px;
             padding: 3px 10px;
             border-radius: 8px;
             border: 1px solid rgba(0,0,0,0.15);
@@ -172,7 +174,7 @@ def set_bg_hack(image_file):
             height: 18mm !important;
             margin-left: auto !important;
             margin-right: 0 !important;
-            margin-top: 4px;
+            margin-bottom: 8px;
         }}
         .requests-btn:hover {{
             background-color: #f8f9fa;
@@ -181,9 +183,9 @@ def set_bg_hack(image_file):
         .requests-badge {{
             background-color: #c0392b;
             color: #ffffff;
-            padding: 2px 8px;
+            padding: 2px 9px;
             border-radius: 12px;
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 800;
             flex-shrink: 0;
         }}
@@ -277,12 +279,11 @@ if not st.session_state.logged_in:
 else:
   pending_count = get_pending_requests_count(SHEET_CSV_URL)
 
-  # إطار العنوان الممتد من بداية العمود الأيمن إلى نهاية العمود الأيسر وداخله زر الإضافة في اليسار
+  # إطار العنوان الممتد من بداية العمود الأيمن إلى نهاية العمود الأيسر مع توسيط العنوان وزر الإضافة في اليسار
   st.markdown(
       """
       <div class="header-bar">
           <h2 class="header-title">لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
-          <div id="header-popover-slot" style="min-width: 145px;"></div>
       </div>
       """,
       unsafe_allow_html=True,
@@ -332,29 +333,25 @@ else:
 
   st.markdown("<div style='margin-top: 12px;'></div>", unsafe_allow_html=True)
 
-  # تحميل الأنظمة من ملف systems.json وعرضها في عمودين: أقصى اليمين وأقصى اليسار
+  # تحميل الأنظمة من ملف systems.json وتوزيعها: بطاقات الفردي في اليمين والزوجي في اليسار
   platforms = []
   if os.path.exists("systems.json"):
     with open("systems.json", "r", encoding="utf-8") as f:
       platforms = json.load(f)
 
+  right_items = [item for idx, item in enumerate(platforms) if idx % 2 == 0]
+  left_items = [item for idx, item in enumerate(platforms) if idx % 2 != 0]
+
   col_right, col_mid, col_left = st.columns([2.2, 5.6, 2.2])
-  for index, item in enumerate(platforms):
-    title = item.get("name", "")
-    icon = item.get("icon", "🔗")
-    url = item.get("url", "#")
 
-    if index % 2 == 0:
-      target_col = col_right
-      side_class = "card-right"
-    else:
-      target_col = col_left
-      side_class = "card-left"
-
-    with target_col:
+  with col_right:
+    for item in right_items:
+      title = item.get("name", "")
+      icon = item.get("icon", "🔗")
+      url = item.get("url", "#")
       st.markdown(
           f"""
-                <div class="platform-card {side_class}">
+                <div class="platform-card card-right">
                     <a href="{url}" target="_blank" class="card-content">
                         <span class="card-title">{title}</span>
                         <span class="card-icon">{icon}</span>
@@ -364,8 +361,7 @@ else:
           unsafe_allow_html=True,
       )
 
-  # وضع زر طلبات التسجيل الجديدة في أسفل العمود الأيمن (رقم 2)
-  with col_right:
+    # وضع زر طلبات التسجيل الجديدة في أسفل العمود الأيمن مباشرة بعد آخر بطاقة
     st.markdown(
         f"""
         <a class="requests-btn" href="{APPSHEET_URL}" target="_blank">
@@ -375,6 +371,23 @@ else:
         """,
         unsafe_allow_html=True,
     )
+
+  with col_left:
+    for item in left_items:
+      title = item.get("name", "")
+      icon = item.get("icon", "🔗")
+      url = item.get("url", "#")
+      st.markdown(
+          f"""
+                <div class="platform-card card-left">
+                    <a href="{url}" target="_blank" class="card-content">
+                        <span class="card-title">{title}</span>
+                        <span class="card-icon">{icon}</span>
+                    </a>
+                </div>
+            """,
+          unsafe_allow_html=True,
+      )
 
   st.markdown("<br>", unsafe_allow_html=True)
   if st.button("تسجيل الخروج", type="primary"):
