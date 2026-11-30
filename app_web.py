@@ -4,7 +4,6 @@ import os
 import pandas as pd
 import streamlit as st
 
-# إعداد صفحة الويب
 st.set_page_config(
     page_title="لوحة التحكم المركزية بالمكتبة المركزية - جامعة تيبازة",
     page_icon="🎓",
@@ -35,26 +34,30 @@ def get_pending_requests_count(csv_url: str) -> int:
   return 0
 
 
-# دالة لتضمين الشعار كخلفية بوضوح عالٍ وتنسيق العناصر
-def set_bg_hack(image_file):
+def set_bg_hack(image_file: str):
+  bg_layer = ""
   if os.path.exists(image_file):
     with open(image_file, "rb") as f:
-      data = f.read()
-    encoded = base64.b64encode(data).decode()
-    css = f"""
+      encoded = base64.b64encode(f.read()).decode()
+    bg_layer = (
+        f'background-image: linear-gradient(rgba(34, 92, 104, 0.45), rgba(34, 92, 104, 0.45)), '
+        f'url("data:image/png;base64,{encoded}");'
+        f'background-size: 55% auto;'
+        f'background-repeat: no-repeat;'
+        f'background-position: center;'
+        f'background-attachment: fixed;'
+    )
+
+  st.markdown(
+      f"""
         <style>
         .stApp {{
             background-color: #225c68;
-            background-image: linear-gradient(rgba(34, 92, 104, 0.45), rgba(34, 92, 104, 0.45)), url("data:image/png;base64,{encoded}");
-            background-size: 55% auto;
-            background-repeat: no-repeat;
-            background-position: center;
-            background-attachment: fixed;
+            {bg_layer}
         }}
 
-        /* تقليص المسافة بين الأعمدة */
         [data-testid="stHorizontalBlock"] {{
-            gap: 2px !important;
+            gap: 4px !important;
         }}
 
         [data-testid="column"] {{
@@ -62,7 +65,7 @@ def set_bg_hack(image_file):
             padding: 0 2px !important;
         }}
 
-        /* تخصيص إطار تسجيل الدخول */
+        /* إطار تسجيل الدخول */
         .stForm {{
             background-color: rgba(255, 255, 255, 0.95);
             padding: 25px !important;
@@ -72,31 +75,42 @@ def set_bg_hack(image_file):
             margin: 0 auto !important;
         }}
 
-        /* شريط العنوان الممتد من بداية العمود الأيمن إلى نهاية العمود الأيسر */
-        .header-bar {{
-            background-color: #009668;
-            padding: 12px 22px;
-            border-radius: 8px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+        /* نص العنوان داخل الشريط الأخضر */
+        .header-title-box {{
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            min-height: 56px;
             width: 100%;
-            min-height: 64px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
         }}
-        .header-title {{
-            color: #ffffff;
-            margin: 0;
-            font-size: 26px;
-            font-weight: 800;
+        .header-title-box h2 {{
+            color: #ffffff !important;
+            margin: 0 !important;
+            font-size: 26px !important;
+            font-weight: 800 !important;
             text-align: center !important;
-            line-height: 1.3;
-            flex: 1;
-            padding-left: 155px;
+            width: 100%;
         }}
 
-        /* تصميم البطاقات: 75mm عرض × 18mm ارتفاع باللون الأبيض */
+        /* زر إضافة جديد (Popover) داخل الشريط الأخضر */
+        div[data-testid="stPopover"] button {{
+            background: linear-gradient(135deg, #c0392b, #962d22) !important;
+            color: #ffffff !important;
+            font-weight: bold !important;
+            font-size: 16px !important;
+            border-radius: 8px !important;
+            border: 1px solid rgba(255, 255, 255, 0.4) !important;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25) !important;
+            height: 46px !important;
+            min-height: 46px !important;
+            width: 100% !important;
+        }}
+        div[data-testid="stPopover"] button:hover {{
+            background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
+            color: #ffffff !important;
+        }}
+
+        /* بطاقات المنصات: 75mm عرض × 18mm ارتفاع باللون الأبيض */
         .platform-card {{
             background-color: #ffffff !important;
             padding: 3px 10px;
@@ -117,7 +131,6 @@ def set_bg_hack(image_file):
             box-shadow: 0 5px 12px rgba(0,0,0,0.25);
         }}
 
-        /* دفع بطاقات العمود الأيمن إلى أقصى اليمين وبطاقات العمود الأيسر إلى أقصى اليسار */
         .card-right {{
             margin-left: auto !important;
             margin-right: 0 !important;
@@ -127,7 +140,6 @@ def set_bg_hack(image_file):
             margin-right: auto !important;
         }}
 
-        /* تنسيق الأيقونة والنص داخل البطاقة */
         .card-content {{
             display: flex;
             align-items: center;
@@ -144,7 +156,7 @@ def set_bg_hack(image_file):
         }}
         .card-title {{
             font-weight: bold;
-            font-size: 16.5px;
+            font-size: 17px;
             color: #111111 !important;
             text-align: right;
             white-space: nowrap;
@@ -154,7 +166,7 @@ def set_bg_hack(image_file):
             line-height: 1.25;
         }}
 
-        /* زر طلبات التسجيل الجديدة أسفل العمود الأيمن (75mm عرض × 18mm ارتفاع) */
+        /* زر طلبات التسجيل الجديدة أسفل العمود الأيمن */
         .requests-btn {{
             display: flex;
             justify-content: space-between;
@@ -164,7 +176,7 @@ def set_bg_hack(image_file):
             color: #111111 !important;
             text-decoration: none !important;
             font-weight: bold;
-            font-size: 15.5px;
+            font-size: 16px;
             padding: 3px 10px;
             border-radius: 8px;
             border: 1px solid rgba(0,0,0,0.15);
@@ -190,68 +202,32 @@ def set_bg_hack(image_file):
             flex-shrink: 0;
         }}
 
-        /* زر Popover (إضافة جديد) داخل الجانب الأيسر لإطار العنوان */
-        div[data-testid="stPopover"] {{
-            position: relative;
-            z-index: 20;
-        }}
-        div[data-testid="stPopover"] button {{
-            background: linear-gradient(135deg, #c0392b, #962d22) !important;
-            color: #ffffff !important;
-            font-weight: bold !important;
-            font-size: 15px !important;
-            border-radius: 8px !important;
-            border: 1px solid rgba(255, 255, 255, 0.35) !important;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.22) !important;
-            height: 44px !important;
-            min-height: 44px !important;
-            width: 100% !important;
-            padding: 0 12px !important;
-        }}
-        div[data-testid="stPopover"] button:hover {{
-            background: linear-gradient(135deg, #e74c3c, #c0392b) !important;
-            color: #ffffff !important;
-            transform: translateY(-1px);
-        }}
-
         h1, h2, h3, p, label {{
             direction: rtl;
             text-align: right;
         }}
         </style>
-        """
-    st.markdown(css, unsafe_allow_html=True)
-  else:
-    st.markdown(
-        """
-        <style>
-        .stApp { background-color: #225c68; }
-        [data-testid="stHorizontalBlock"] { gap: 2px !important; }
-        </style>
         """,
-        unsafe_allow_html=True,
-    )
+      unsafe_allow_html=True,
+  )
 
 
-# تطبيق الخلفية
 set_bg_hack("logo.png")
 
-# إدارة حالة تسجيل الدخول
 if "logged_in" not in st.session_state:
   st.session_state.logged_in = False
 
 # شاشة تسجيل الدخول
 if not st.session_state.logged_in:
   st.markdown("<br>", unsafe_allow_html=True)
-
   col1, col2, col3 = st.columns([1, 1.2, 1])
   with col2:
     st.markdown(
         """
-            <div style="text-align: center; margin-bottom: 15px; transform: translateX(-30px);">
-                <h2 style="color: #ffffff; font-family: 'Cairo', sans-serif; font-size: 18px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.7); margin-bottom: 4px;">لوحة التحكم المركزية للأنظمة والمنصات</h2>
-                <p style="color: #f1c40f; font-size: 15px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,0.7); margin: 0;">جامعة تيبازة</p>
-            </div>
+        <div style="text-align: center; margin-bottom: 15px; transform: translateX(-30px);">
+            <h2 style="color: #ffffff; font-family: 'Cairo', sans-serif; font-size: 18px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.7); margin-bottom: 4px;">لوحة التحكم المركزية للأنظمة والمنصات</h2>
+            <p style="color: #f1c40f; font-size: 15px; font-weight: bold; text-shadow: 0 1px 3px rgba(0,0,0,0.7); margin: 0;">جامعة تيبازة</p>
+        </div>
         """,
         unsafe_allow_html=True,
     )
@@ -261,9 +237,7 @@ if not st.session_state.logged_in:
       password = st.text_input(
           "كلمة المرور", type="password", placeholder="أدخل كلمة المرور..."
       )
-
       submit = st.form_submit_button("تسجيل الدخول", use_container_width=True)
-
       if submit:
         if username == "Admin" and password == "biblio/001":
           st.session_state.logged_in = True
@@ -279,61 +253,71 @@ if not st.session_state.logged_in:
 else:
   pending_count = get_pending_requests_count(SHEET_CSV_URL)
 
-  # إطار العنوان الممتد من بداية العمود الأيمن إلى نهاية العمود الأيسر مع توسيط العنوان وزر الإضافة في اليسار
-  st.markdown(
-      """
-      <div class="header-bar">
-          <h2 class="header-title">لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
-      </div>
-      """,
-      unsafe_allow_html=True,
-  )
-
-  # وضع زر Popover بحيث يظهر بمحاذاة يسار إطار العنوان
-  _, _, col_pop_left = st.columns([6.2, 2.2, 1.6])
-  with col_pop_left:
+  # شريط علوي أخضر موحد: العنوان في الوسط وزر الإضافة على اليسار
+  with st.container():
     st.markdown(
-        "<div style='margin-top: -54px;'></div>", unsafe_allow_html=True
+        """
+        <style>
+        /* تلوين الصف العلوي مباشرة ليمتد من أقصى اليمين إلى أقصى اليسار */
+        div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-of-type {
+            background-color: #009668 !important;
+            padding: 10px 16px !important;
+            border-radius: 8px !important;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.22) !important;
+            align-items: center !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
     )
-    with st.popover("➕ إضافة جديد", use_container_width=True):
+    col_spacer_r, col_center_title, col_left_add = st.columns([1.4, 7.0, 1.6])
+
+    with col_center_title:
       st.markdown(
-          "<h4 style='text-align: right; color: #c0392b;'>إضافة نظام جديد</h4>",
+          """
+          <div class="header-title-box">
+              <h2>لوحة التحكم المركزية للأنظمة والمنصات بالمكتبة المركزية - جامعة تيبازة</h2>
+          </div>
+          """,
           unsafe_allow_html=True,
       )
-      with st.form("add_system_form_popup"):
-        new_name = st.text_input(
-            "اسم النظام", placeholder="مثال: منصة الإشعارات"
+
+    with col_left_add:
+      with st.popover("➕ إضافة جديد", use_container_width=True):
+        st.markdown(
+            "<h4 style='text-align: right; color: #c0392b;'>إضافة نظام جديد</h4>",
+            unsafe_allow_html=True,
         )
-        new_url = st.text_input(
-            "رابط النظام (URL)", placeholder="https://..."
-        )
-        new_icon = st.text_input("الأيقونة (Emoji)", placeholder="📌")
+        with st.form("add_system_form_popup"):
+          new_name = st.text_input(
+              "اسم النظام", placeholder="مثال: منصة الإشعارات"
+          )
+          new_url = st.text_input(
+              "رابط النظام (URL)", placeholder="https://..."
+          )
+          new_icon = st.text_input("الأيقونة (Emoji)", placeholder="📌")
+          submitted = st.form_submit_button("حفظ في القائمة")
+          if submitted:
+            if new_name and new_url:
+              platforms = []
+              if os.path.exists("systems.json"):
+                with open("systems.json", "r", encoding="utf-8") as f:
+                  platforms = json.load(f)
+              platforms.append({
+                  "name": new_name,
+                  "url": new_url,
+                  "icon": new_icon if new_icon else "🔗",
+              })
+              with open("systems.json", "w", encoding="utf-8") as f:
+                json.dump(platforms, f, ensure_ascii=False, indent=2)
+              st.success("تمت الإضافة بنجاح!")
+              st.rerun()
+            else:
+              st.error("الرجاء ملء اسم النظام والرابط!")
 
-        submitted = st.form_submit_button("حفظ في القائمة")
-        if submitted:
-          if new_name and new_url:
-            platforms = []
-            if os.path.exists("systems.json"):
-              with open("systems.json", "r", encoding="utf-8") as f:
-                platforms = json.load(f)
+  st.markdown("<div style='margin-top: 14px;'></div>", unsafe_allow_html=True)
 
-            platforms.append({
-                "name": new_name,
-                "url": new_url,
-                "icon": new_icon if new_icon else "🔗",
-            })
-
-            with open("systems.json", "w", encoding="utf-8") as f:
-              json.dump(platforms, f, ensure_ascii=False, indent=2)
-
-            st.success("تمت الإضافة بنجاح!")
-            st.rerun()
-          else:
-            st.error("الرجاء ملء اسم النظام والرابط!")
-
-  st.markdown("<div style='margin-top: 12px;'></div>", unsafe_allow_html=True)
-
-  # تحميل الأنظمة من ملف systems.json وتوزيعها: بطاقات الفردي في اليمين والزوجي في اليسار
+  # تحميل الأنظمة وتوزيعها على العمودين الأيمن والأيسر
   platforms = []
   if os.path.exists("systems.json"):
     with open("systems.json", "r", encoding="utf-8") as f:
@@ -351,17 +335,17 @@ else:
       url = item.get("url", "#")
       st.markdown(
           f"""
-                <div class="platform-card card-right">
-                    <a href="{url}" target="_blank" class="card-content">
-                        <span class="card-title">{title}</span>
-                        <span class="card-icon">{icon}</span>
-                    </a>
-                </div>
-            """,
+          <div class="platform-card card-right">
+              <a href="{url}" target="_blank" class="card-content">
+                  <span class="card-title">{title}</span>
+                  <span class="card-icon">{icon}</span>
+              </a>
+          </div>
+          """,
           unsafe_allow_html=True,
       )
 
-    # وضع زر طلبات التسجيل الجديدة في أسفل العمود الأيمن مباشرة بعد آخر بطاقة
+    # زر طلبات التسجيل الجديدة في أسفل العمود الأيمن مباشرة بعد آخر بطاقة
     st.markdown(
         f"""
         <a class="requests-btn" href="{APPSHEET_URL}" target="_blank">
@@ -379,13 +363,13 @@ else:
       url = item.get("url", "#")
       st.markdown(
           f"""
-                <div class="platform-card card-left">
-                    <a href="{url}" target="_blank" class="card-content">
-                        <span class="card-title">{title}</span>
-                        <span class="card-icon">{icon}</span>
-                    </a>
-                </div>
-            """,
+          <div class="platform-card card-left">
+              <a href="{url}" target="_blank" class="card-content">
+                  <span class="card-title">{title}</span>
+                  <span class="card-icon">{icon}</span>
+              </a>
+          </div>
+          """,
           unsafe_allow_html=True,
       )
 
