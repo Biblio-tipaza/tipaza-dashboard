@@ -206,7 +206,7 @@ def set_bg_hack(image_file):
             color: #111111 !important;
             text-decoration: none !important;
             font-weight: bold;
-            font-size: 16.5px;
+            font-size: 20px;
             padding: 3px 10px;
             border-radius: 8px;
             border: 1px solid rgba(0,0,0,0.15);
