@@ -186,7 +186,7 @@ def set_bg_hack(image_file):
         }}
         .card-title {{
             font-weight: bold;
-            font-size: 17px;
+            font-size: 20px;
             color: #111111 !important;
             text-align: right;
             white-space: nowrap;
