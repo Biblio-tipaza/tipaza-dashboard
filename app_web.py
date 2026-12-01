@@ -225,7 +225,7 @@ def set_bg_hack(image_file):
             color: #ffffff;
             padding: 2px 9px;
             border-radius: 12px;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 800;
             flex-shrink: 0;
         }}
