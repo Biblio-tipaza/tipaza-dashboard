@@ -100,7 +100,7 @@ def set_bg_hack(image_file):
         .top-title-text {{
             color: #ffffff !important;
             margin: 0 !important;
-            font-size: 34px !important;
+            font-size: 40px !important;
             font-weight: 800 !important;
             text-align: center !important;
             line-height: 1.3;
