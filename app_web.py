@@ -196,7 +196,7 @@ def set_bg_hack(image_file):
             line-height: 1.25;
         }}
 
-        /* زر طلبات التسجيل الجديدة أسفل العمود الأيسر: 75mm عرض × 18mm ارتفاع */
+        /* زر طلبات التسجيل الجديدة: 75mm عرض × 18mm ارتفاع */
         .requests-btn {{
             display: flex;
             justify-content: space-between;
@@ -214,8 +214,6 @@ def set_bg_hack(image_file):
             transition: transform 0.2s ease, background-color 0.2s ease;
             width: 75mm !important;
             height: 18mm !important;
-            margin-left: 0 !important;
-            margin-right: auto !important;
             margin-bottom: 8px;
         }}
         .requests-btn:hover {{
@@ -347,7 +345,7 @@ else:
 
   col_1, col_mid, col_2 = st.columns([2.2, 5.6, 2.2])
 
-  # العمود الأول: البطاقات ثم زر «طلبات التسجيل الجديدة» في الأسفل
+  # العمود الأول (في الكود): البطاقات فقط
   with col_1:
     for item in col_1_items:
       title = item.get("name", "")
@@ -365,17 +363,7 @@ else:
           unsafe_allow_html=True,
       )
 
-    st.markdown(
-        f"""
-        <a class="requests-btn card-left" href="{APPSHEET_URL}" target="_blank">
-            <span>طلبات التسجيل الجديدة</span>
-            <span class="requests-badge">{pending_count}</span>
-        </a>
-        """,
-        unsafe_allow_html=True,
-    )
-
-  # العمود الثاني: البطاقات فقط
+  # العمود الثاني (الظاهر على اليمين في الصورة): البطاقات ثم زر «طلبات التسجيل الجديدة» في الأسفل
   with col_2:
     for item in col_2_items:
       title = item.get("name", "")
@@ -392,6 +380,16 @@ else:
           """,
           unsafe_allow_html=True,
       )
+
+    st.markdown(
+        f"""
+        <a class="requests-btn card-right" href="{APPSHEET_URL}" target="_blank">
+            <span>طلبات التسجيل الجديدة</span>
+            <span class="requests-badge">{pending_count}</span>
+        </a>
+        """,
+        unsafe_allow_html=True,
+    )
 
   st.markdown("<br>", unsafe_allow_html=True)
   if st.button("تسجيل الخروج", type="primary"):
