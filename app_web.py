@@ -123,15 +123,15 @@ def set_bg_hack(image_file):
             background: linear-gradient(135deg, #c0392b, #962d22) !important;
             color: #ffffff !important;
             font-weight: bold !important;
-            font-size: 05px !important;
-            border-radius: 16px !important;
+            font-size: 16px !important;
+            border-radius: 8px !important;
             border: 1px solid rgba(255, 255, 255, 0.35) !important;
             box-shadow: 0 2px 6px rgba(0,0,0,0.25) !important;
             width: 100% !important;
             min-width: 100% !important;
             max-width: 100% !important;
-            height: 50px !important;
-            min-height: 44px !important;
+            height: 48px !important;
+            min-height: 50px !important;
             padding: 8px 12px !important;
         }}
         .top-header-popover div[data-testid="stPopover"] button:hover {{
