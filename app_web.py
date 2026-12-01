@@ -130,7 +130,7 @@ def set_bg_hack(image_file):
             width: 100% !important;
             min-width: 100% !important;
             max-width: 100% !important;
-            height: 44px !important;
+            height: 50px !important;
             min-height: 44px !important;
             padding: 4px 12px !important;
         }}
